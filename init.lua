@@ -433,6 +433,8 @@ do
   -- [[ Colorscheme ]]
   -- Installed themes. Switch at any time with `:colorscheme <name>`.
   -- Nebula Foundry is a local theme in colors/nebula-foundry.lua (`:colorscheme nebula-foundry`).
+  -- Polaris is a local theme in colors/polaris.lua (`:colorscheme polaris`): Void by default,
+  -- Daylight after `:set background=light`.
   -- To change the default, edit the `vim.cmd.colorscheme` line at the end of this block.
 
   -- VS Code Dark+ theme. Activate with `:colorscheme vscode`.
@@ -459,7 +461,7 @@ do
   -- Cyberdream theme. Variants: 'cyberdream' (dark), 'cyberdream-muted', 'cyberdream-light'.
   vim.pack.add { gh 'scottmckendry/cyberdream.nvim' }
 
-  vim.cmd.colorscheme 'cyberdream'
+  vim.cmd.colorscheme 'polaris'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
