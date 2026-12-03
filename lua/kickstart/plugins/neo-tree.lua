@@ -20,6 +20,10 @@ require('neo-tree').setup {
   },
 
   filesystem = {
+    filtered_items = {
+      always_show = { '.github', '.agents', '.claude' },
+      always_show_by_pattern = { '.env*' },
+    },
     follow_current_file = {
       enabled = true,
       leave_dirs_open = false,

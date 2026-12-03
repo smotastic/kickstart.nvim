@@ -123,8 +123,25 @@ do
   --  See `:help 'clipboard'`
   vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
+  -- Over SSH, yank to the local machine's clipboard through the terminal (OSC 52)
+  -- instead of pbcopy, which would fill the remote Mac's clipboard.
+  -- Paste reads Neovim's own register, because many terminals block OSC 52 paste.
+  -- herdr panes don't carry SSH_TTY, so treat herdr (HERDR_ENV) the same way.
+  if vim.env.SSH_TTY or vim.env.HERDR_ENV then
+    local osc52 = require 'vim.ui.clipboard.osc52'
+    local function paste() return vim.split(vim.fn.getreg '"', '\n') end
+    vim.g.clipboard = {
+      name = 'OSC 52',
+      copy = { ['+'] = osc52.copy '+', ['*'] = osc52.copy '*' },
+      paste = { ['+'] = paste, ['*'] = paste },
+    }
+  end
+
   -- Enable line wrapping
   vim.o.wrap = true
+
+  -- Keep folds open by default
+  vim.o.foldlevel = 99
 
   -- Enable break indent
   vim.o.breakindent = true
@@ -379,6 +396,9 @@ end
 ---@return string
 local function gh(repo) return 'https://github.com/' .. repo end
 
+-- Open URLs with Neovim instead of the incompatible netrw browser function.
+vim.api.nvim_create_user_command('Browse', function(args) vim.ui.open(args.args) end, { nargs = 1 })
+
 -- ============================================================
 -- SECTION 4: UI / CORE UX PLUGINS
 -- guess-indent, gitsigns, which-key, colorscheme, todo-comments, mini modules
@@ -405,6 +425,7 @@ do
   -- See `:help gitsigns` to understand what each configuration key does.
   -- Adds git related signs to the gutter, as well as utilities for managing changes
   vim.pack.add { gh 'lewis6991/gitsigns.nvim' }
+  vim.pack.add { gh 'tpope/vim-fugitive' }
   require('gitsigns').setup {
     signs = {
       add = { text = '+' }, ---@diagnostic disable-line: missing-fields
@@ -435,6 +456,8 @@ do
   -- Nebula Foundry is a local theme in colors/nebula-foundry.lua (`:colorscheme nebula-foundry`).
   -- Polaris is a local theme in colors/polaris.lua (`:colorscheme polaris`): Void by default,
   -- Daylight after `:set background=light`.
+  -- Vesper and Vesper Neon are local themes in colors/vesper.lua and colors/vesper-neon.lua.
+  -- Vesper Neon: Dusk when `background=dark`, Dawn when `background=light`.
   -- To change the default, edit the `vim.cmd.colorscheme` line at the end of this block.
 
   -- VS Code Dark+ theme. Activate with `:colorscheme vscode`.
@@ -461,7 +484,7 @@ do
   -- Cyberdream theme. Variants: 'cyberdream' (dark), 'cyberdream-muted', 'cyberdream-light'.
   vim.pack.add { gh 'scottmckendry/cyberdream.nvim' }
 
-  vim.cmd.colorscheme 'polaris'
+  vim.cmd.colorscheme 'vesper-neon'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -572,7 +595,7 @@ do
     -- },
     -- pickers = {}
     defaults = {
-      path_display = { 'filename_first' },
+      path_display = { 'filename_first', 'truncate' },
       layout_config = {
         horizontal = {
           preview_width = 0.60,
@@ -1017,10 +1040,10 @@ do
     -- Enable syntax highlighting and other treesitter features
     vim.treesitter.start(buf, language)
 
-    -- Enable treesitter based folds
+    -- Enable Tree-sitter based folds
     -- For more info on folds see `:help folds`
-    -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-    -- vim.wo.foldmethod = 'expr'
+    vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+    vim.wo.foldmethod = 'expr'
 
     -- Check if treesitter indentation is available for this language, and if so enable it
     -- in case there is no indent query, the indentexpr will fallback to the vim's built in one
@@ -1093,6 +1116,12 @@ require 'custom.pi_analyze'.setup()
 -- Count common key sequences and command names without storing text or paths
 -- ============================================================
 require 'custom.usage'.setup()
+
+-- ============================================================
+-- SECTION 13: CHEATSHEET
+-- Space ? opens cheatsheet.md in a floating window
+-- ============================================================
+require 'custom.cheatsheet'.setup()
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
