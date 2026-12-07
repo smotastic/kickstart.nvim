@@ -70,7 +70,9 @@ LSP = Language Server Protocol. A language server knows your code.
 | `K`       | show documentation under cursor           |
 | `grn`     | rename symbol                             |
 | `gra`     | code action                               |
+| `v` select + `gra` | extract selection to variable ("Extract to constant") |
 | `]d` / `[d` | next / previous diagnostic              |
+| `Ctrl-w d`| show full diagnostic in popup (press again to enter it) |
 | `Space q` | diagnostics into location list            |
 | `Space sd`| search diagnostics                        |
 | `Space th`| toggle inlay hints                        |
